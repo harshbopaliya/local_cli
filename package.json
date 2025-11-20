@@ -1,9 +1,12 @@
 {
   "name": "local-ai-cli",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
+  "description": "A CLI and Web UI for interacting with local AI models via Ollama.",
   "type": "module",
-  "description": "A CLI for interacting with local AI models via Ollama.",
+  "bin": {
+    "local-ai-cli": "./src/cli.ts"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,37 +16,55 @@
     "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts"
   },
   "dependencies": {
-    "genkitx-ollama": "^1.24.0",
+    "@radix-ui/react-select": "^2.1.1",
+    "@radix-ui/react-scroll-area": "^1.1.0",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-toast": "^1.2.1",
     "chalk": "^5.3.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
     "commander": "^12.1.0",
     "dotenv": "^16.4.5",
     "genkit": "^1.24.0",
+    "genkitx-ollama": "^1.24.0",
     "inquirer": "^10.0.1",
-    "tsx": "^4.16.2",
-    "zod": "^3.24.2",
+    "lucide-react": "^0.417.0",
     "next": "14.2.5",
+    "next-themes": "^0.3.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "@radix-ui/react-slot": "^1.1.0",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.417.0",
-    "next-themes": "^0.3.0",
     "tailwind-merge": "^2.4.0",
-    "@radix-ui/react-select": "^2.1.1",
-    "@radix-ui/react-scroll-area": "^1.1.0",
-    "@radix-ui/react-toast": "^1.2.1"
+    "tsx": "^4.16.2",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/inquirer": "^9.0.7",
     "@types/node": "^20",
-    "genkit-cli": "^1.24.0",
-    "typescript": "^5",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "tailwindcss": "^3.4.7",
-    "postcss": "^8.4.39",
     "autoprefixer": "^10.4.19",
-    "tailwindcss-animate": "^1.0.7"
-  }
+    "genkit-cli": "^1.24.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.7",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5"
+  },
+  "keywords": [
+    "ai",
+    "cli",
+    "ollama",
+    "genkit",
+    "llm",
+    "local-ai"
+  ],
+  "author": "Your Name",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/your-repo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/your-repo/issues"
+  },
+  "homepage": "https://github.com/your-username/your-repo#readme"
 }

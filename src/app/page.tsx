@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -10,132 +9,85 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { streamChat } from "@/ai/chat";
-
-interface Message {
-  role: "user" | "ai";
-  content: string;
-}
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
-  const [model, setModel] = useState("llama3");
+  const [prompt, setPrompt] = useState("");
+  const [model, setModel] = useState("codegemma");
   const [isGenerating, setIsGenerating] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [result, setResult] = useState("");
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
+  const handleGenerate = async () => {
+    if (!prompt.trim()) return;
 
-    const newMessages: Message[] = [...messages, { role: "user", content: input }];
-    setMessages(newMessages);
-    const currentInput = input;
-    setInput("");
     setIsGenerating(true);
+    setResult("");
 
     try {
       const stream = await streamChat({
         model: model,
-        prompt: currentInput,
+        prompt: prompt,
       });
 
-      let aiResponse = "";
-      setMessages((prev) => [...prev, { role: "ai", content: "" }]);
-
+      let fullResponse = "";
       for await (const chunk of stream) {
-        aiResponse += chunk;
-        setMessages((prev) => {
-          const lastMessage = prev[prev.length - 1];
-          if (lastMessage.role === "ai") {
-            return [
-              ...prev.slice(0, -1),
-              { role: "ai", content: aiResponse },
-            ];
-          }
-          return prev;
-        });
+        fullResponse += chunk;
+        setResult(fullResponse);
       }
     } catch (error) {
       console.error("Error generating response:", error);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "ai",
-          content: "Sorry, I ran into an error. Please check the console.",
-        },
-      ]);
+      setResult("Sorry, I ran into an error. Please check the console.");
     } finally {
       setIsGenerating(false);
     }
   };
 
-  useEffect(() => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, [messages]);
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background text-foreground">
-      <Card className="w-full max-w-2xl">
+      <Card className="w-full max-w-3xl">
         <CardHeader>
-          <CardTitle className="text-center">Local AI Chat</CardTitle>
+          <CardTitle className="text-center">Local AI Copilot</CardTitle>
         </CardHeader>
-        <CardContent>
-          <ScrollArea className="h-[500px] w-full pr-4" ref={scrollAreaRef}>
-            <div className="flex flex-col gap-4">
-              {messages.map((msg, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start gap-2.5 ${
-                    msg.role === "user" ? "justify-end" : ""
-                  }`}
-                >
-                  <div
-                    className={`flex flex-col gap-1 w-full max-w-[70%] leading-1.5 p-4 border-gray-200 rounded-xl ${
-                      msg.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
-                    }`}
-                  >
-                    <p className="text-sm font-normal">{msg.content}</p>
-                  </div>
-                </div>
-              ))}
-              {isGenerating && messages[messages.length -1].role === 'user' && (
-                 <div className="flex items-start gap-2.5">
-                    <div className="flex flex-col gap-1 w-full max-w-[70%] leading-1.5 p-4 border-gray-200 rounded-xl bg-muted">
-                        <p className="text-sm font-normal">...</p>
-                    </div>
-                 </div>
-              )}
-            </div>
-          </ScrollArea>
-          <div className="mt-4 flex gap-2">
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !isGenerating && handleSend()}
-              placeholder="Type your message..."
+        <CardContent className="flex flex-col gap-4">
+          <div className="grid w-full gap-2">
+            <Textarea
+              placeholder="Enter your prompt here to generate code or text..."
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="min-h-[150px] text-base"
               disabled={isGenerating}
             />
-            <Select value={model} onValueChange={setModel} disabled={isGenerating}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select model" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="llama3">llama3</SelectItem>
-                <SelectItem value="codegemma">codegemma</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button onClick={handleSend} disabled={isGenerating}>
-              Send
-            </Button>
+            <div className="flex justify-between items-center">
+              <Select value={model} onValueChange={setModel} disabled={isGenerating}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select model" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="llama3">llama3</SelectItem>
+                  <SelectItem value="codegemma">codegemma</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button onClick={handleGenerate} disabled={isGenerating}>
+                {isGenerating ? "Generating..." : "Generate"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="w-full mt-4">
+            <h3 className="text-lg font-semibold mb-2">Result</h3>
+            <ScrollArea className="h-[400px] w-full rounded-md border p-4 bg-muted">
+              <pre className="whitespace-pre-wrap text-sm">{result || "Your generated content will appear here."}</pre>
+              {isGenerating && !result && (
+                <div className="flex items-center space-x-2">
+                  <div className="h-2 w-2 bg-foreground rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+                  <div className="h-2 w-2 bg-foreground rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+                  <div className="h-2 w-2 bg-foreground rounded-full animate-pulse"></div>
+                </div>
+              )}
+            </ScrollArea>
           </div>
         </CardContent>
       </Card>
