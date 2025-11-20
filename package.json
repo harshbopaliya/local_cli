@@ -5,11 +5,12 @@
   "type": "module",
   "description": "A CLI for interacting with local AI models via Ollama.",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "cli": "tsx src/cli.ts",
     "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
-    "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
-    "build": "tsc",
-    "start": "node dist/cli.js"
+    "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts"
   },
   "dependencies": {
     "genkitx-ollama": "^1.24.0",
@@ -19,12 +20,17 @@
     "genkit": "^1.24.0",
     "inquirer": "^10.0.1",
     "tsx": "^4.16.2",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/inquirer": "^9.0.7",
     "@types/node": "^20",
     "genkit-cli": "^1.24.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0"
   }
 }
